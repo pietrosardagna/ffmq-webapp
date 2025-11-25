@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Five Facet Mindfulness Questionnaire - Versione Italiana</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Chart.js per il grafico radar -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --colore-primario: #1565c0;
+      --colore-errore: #c62828;
+      --bg-card: #f7f7f7;
+      --bg-errore: #ffebee;
+      --border-radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fafafa;
+      color: #222;
+      line-height: 1.4;
+    }
+
+    .contenitore {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.2rem;
+      text-transform: uppercase;
+    }
+
+    .sottotitolo {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--border-radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .nota {
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    .scala {
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .scala ul {
+      padding-left: 18px;
+      margin: 4px 0;
+    }
+
+    .domanda {
+      margin-bottom: 10px;
+      border-radius: var(--border-radius);
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      background: white;
+    }
+
+    .domanda-testa {
+      display: flex;
+      gap: 8px;
+    }
+
+    .domanda-numero {
+      font-weight: 600;
+      min-width: 26px;
+    }
+
+    .domanda-testo {
+      flex: 1;
+      font-size: 0.95rem;
+    }
+
+    .domanda-risposte {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .domanda-risposte label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      padding: 4px 0;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      background: #fafafa;
+    }
+
+    .domanda-risposte input[type="radio"] {
+      margin-bottom: 2px;
+    }
+
+    .domanda.errore {
+      border-color: var(--colore-errore);
+      background: var(--bg-errore);
+    }
+
+    .messaggio-errore {
+      color: var(--colore-errore);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: none;
+      border-radius: 8px;
+      border: 1px solid var(--colore-errore);
+      background: #ffebee;
+      padding: 8px 10px;
+    }
+
+    .messaggio-errore.attivo {
+      display: block;
+    }
+
+    .pulsante {
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 1rem;
+      border-radius: 999px;
+      border: none;
+      background: var(--colore-primario);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 12px 0 18px 0;
+    }
+
+    .pulsante:hover {
+      opacity: 0.95;
+    }
+
+    .risultati-card {
+      background: #ffffff;
+      border-radius: var(--border-radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .risultati-card h3 {
+      margin-top: 0;
+      margin-bottom: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    th, td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #eee;
+      text-align: center;
+    }
+
+    th {
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+
+    .descrizione-scala {
+      margin-bottom: 10px;
+    }
+
+    .descrizione-scala b {
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .nota-finale {
+      font-size: 0.8rem;
+      color: #666;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .domanda-testo {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="contenitore">
+    <h1>FIVE FACET MINDFULNESS QUESTIONNAIRE</h1>
+    <div class="sottotitolo">
+      Baer, Smith, Hopkins, Krietemeyer e Toney<br />
+      Traduzione e validazione italiana a cura di Didonna F. e Bosio V. (2012)
+    </div>
+
+    <div class="card">
+      <p>
+        Valuti, per favore, le seguenti affermazioni utilizzando la scala da
+        <b>1</b> a <b>5</b>. Selezioni il numero che meglio descrive ciò che è
+        generalmente vero per lei.
+      </p>
+      <div class="scala">
+        Significato dei punteggi:
+        <ul>
+          <li><b>1</b> = Mai o molto raramente vero</li>
+          <li><b>2</b> = Raramente vero</li>
+          <li><b>3</b> = Qualche volta vero</li>
+          <li><b>4</b> = Spesso vero</li>
+          <li><b>5</b> = Molto spesso o sempre vero</li>
+        </ul>
+      </div>
+      <p class="nota">
+        Tutti gli item sono a risposta obbligatoria. I risultati rappresentano
+        una <b>autovalutazione soggettiva</b> del proprio modo di relazionarsi a
+        pensieri, emozioni e sensazioni, e non costituiscono una diagnosi
+        clinica.
+      </p>
+    </div>
+
+    <!-- QUESTIONARIO -->
+    <form id="questionario">
+      <!-- Le domande verranno generate via JavaScript -->
+    </form>
+
+    <div id="messaggioErrore" class="messaggio-errore">
+      Per proseguire è necessario rispondere a tutte le domande. Le domande non compilate sono evidenziate in rosso.
+    </div>
+
+    <button type="button" class="pulsante" id="pulsanteCalcola">
+      Calcola profilo di mindfulness
+    </button>
+
+    <!-- RISULTATI -->
+    <div id="sezioneRisultati" style="display:none;">
+      <div class="risultati-card">
+        <h3>Risultati sintetici</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Scala</th>
+              <th>Punteggio grezzo</th>
+              <th>Media studenti</th>
+              <th>DS</th>
+              <th>Z-score</th>
+            </tr>
+          </thead>
+          <tbody id="tabellaRisultati"></tbody>
+        </table>
+        <div class="nota-finale">
+          Uno Z-score intorno a 0 indica un punteggio in linea con il campione
+          di riferimento. Valori positivi indicano punteggi sopra la media,
+          valori negativi punteggi sotto la media.
+        </div>
+        <div class="nota-finale">
+          I risultati sono confrontati con i dati normativi riportati in
+          Giovannini et al. (2014), campione di studenti universitari italiani
+          (N = 318).
+        </div>
+      </div>
+
+      <div class="risultati-card">
+        <h3>Profilo normalizzato (Z-score)</h3>
+        <canvas id="radarCanvas" width="400" height="400"></canvas>
+      </div>
+
+      <div class="risultati-card">
+        <h3>Descrizione delle sottoscale</h3>
+
+        <div class="descrizione-scala">
+          <b>Osservare</b><br />
+          Rappresenta la sensazione di riuscire a prestare attenzione
+          agli stimoli interni ed esterni nel momento presente, come sensazioni
+          corporee, emozioni, percezioni e pensieri. Un punteggio più alto
+          riflette la sensazione personale di notare più facilmente ciò che
+          accade dentro e fuori di sé.
+        </div>
+
+        <div class="descrizione-scala">
+          <b>Descrivere</b><br />
+          Indica il modo in cui ci si sente di poter mettere in parole
+          le proprie esperienze interne: pensieri, emozioni, stati d’animo e
+          sensazioni corporee. Un punteggio più alto suggerisce la percezione
+          di riuscire a esprimersi in modo chiaro su ciò che si prova.
+        </div>
+
+        <div class="descrizione-scala">
+          <b>Agire con consapevolezza</b><br />
+          Esprime l’impressione di essere in grado di rimanere presenti
+          nelle azioni quotidiane, senza agire in modo automatico o distratto.
+          Un punteggio più alto indica la sensazione di riuscire a mantenere
+          l’attenzione sull’attività del momento, evitando il “pilota
+          automatico”.
+        </div>
+
+        <div class="descrizione-scala">
+          <b>Non giudicare la propria esperienza interna</b><br />
+          Riguarda il vissuto soggettivo di riuscire ad accogliere
+          pensieri ed emozioni senza etichettarli come “giusti” o “sbagliati”.
+          Un punteggio più alto riflette un atteggiamento percepito come più
+          accogliente e meno critico verso il proprio mondo interno.
+        </div>
+
+        <div class="descrizione-scala">
+          <b>Non reagire ai propri contenuti interni</b><br />
+          Rappresenta la sensazione di poter osservare pensieri, impulsi
+          ed emozioni senza esserne travolti né reagire subito. Un punteggio
+          più alto suggerisce la sensazione di riuscire a fare un passo
+          indietro e scegliere come rispondere, invece di reagire
+          automaticamente.
+        </div>
+
+        <div class="descrizione-scala">
+          <b>Punteggio totale di mindfulness</b><br />
+          Rappresenta la percezione complessiva del proprio livello di
+          consapevolezza, includendo attenzione, espressione, presenza
+          nell’azione, minor giudizio e minor reattività. Un punteggio più alto
+          indica la sensazione di una maggiore presenza mentale e di un
+          atteggiamento mindful verso le proprie esperienze.
+        </div>
+      </div>
+    </div>
+
+    <div class="nota-finale">
+      Questa pagina è pensata come supporto di autovalutazione. L’interpretazione
+      dei risultati dovrebbe essere integrata con il giudizio clinico di un
+      professionista qualificato.
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------
+    // DOMANDE (1–39)
+    // -------------------------------
+    const DOMANDE = [
+      "Mentre sto camminando noto intenzionalmente le sensazioni del mio corpo in movimento",
+      "Riesco facilmente a trovare le parole per descrivere le mie emozioni",
+      "Critico me stesso per il fatto di avere emozioni irrazionali o inappropriate",
+      "Percepisco le mie sensazioni ed emozioni senza dover reagire ad esse",
+      "Quando faccio qualcosa, la mia mente vaga altrove e vengo facilmente distratto/a",
+      "Quando faccio una doccia o un bagno sto attento/a alle sensazioni che mi dà l’acqua sul corpo",
+      "Riesco facilmente a descrivere con parole le mie convinzioni, opinioni, aspettative",
+      "Non presto attenzione a ciò che sto facendo perché tendo a vagare con la fantasia, ho delle preoccupazioni o sono distratto/a in altri modi",
+      "Riesco a osservare le mie emozioni senza perdermi in esse",
+      "Dico a me stesso/a che non dovrei sentirmi nel modo in cui mi sento",
+      "Noto come i cibi e le bevande influenzano i miei pensieri, le sensazioni fisiche e le emozioni",
+      "È difficile per me trovare le parole per descrivere ciò che sto pensando",
+      "Mi distraggo facilmente",
+      "Credo che alcuni miei pensieri siano anormali o cattivi e che non dovrei pensare in quel modo",
+      "Presto attenzione alle mie sensazioni, come quelle che mi dà il vento tra i capelli o il sole sul viso",
+      "Ho difficoltà a trovare le parole giuste per esprimere come mi sento rispetto a qualcosa",
+      "Tendo a giudicare se i miei pensieri sono buoni o cattivi",
+      "Ho difficoltà a restare focalizzato su ciò che sta accadendo nel momento presente",
+      "Quando ho pensieri o immagini disturbanti, mi fermo un attimo e prendo consapevolezza del pensiero o dell’immagine senza esserne assorbito",
+      "Presto attenzione ai suoni, come al ticchettio dell’orologio, al cinguettio degli uccelli o al rumore delle auto che passano",
+      "Nelle situazioni difficili riesco a fermarmi un attimo senza reagire immediatamente",
+      "Quando ho una sensazione nel mio corpo mi è difficile descriverla perché non riesco a trovare le parole giuste",
+      "Mi sembra di essere guidato da un pilota automatico, senza essere molto consapevole di ciò che sto facendo",
+      "Quando ho pensieri o immagini disturbanti riesco a sentirmi subito calmo",
+      "Dico a me stesso che non dovrei pensare nel modo in cui sto pensando",
+      "Noto gli odori e gli aromi delle cose",
+      "Anche quando mi sento terribilmente giù, riesco a trovare un modo per descrivere a parole ciò che provo",
+      "Faccio le cose in fretta senza essere realmente attento a quello che faccio",
+      "Quando ho pensieri o immagini disturbanti riesco a notarli semplicemente senza reagire ad essi",
+      "Penso che alcune mie emozioni siano cattive o inappropriate e che non dovrei provarle",
+      "Noto degli elementi visivi nell’arte o nella natura, come colori, forme, conformazione e zone di luci e ombra",
+      "Tendo spontaneamente a tradurre in parole ciò che sento",
+      "Quando ho pensieri o immagini disturbanti li osservo semplicemente e li lascio andare",
+      "Svolgo lavori e compiti automaticamente, senza essere consapevole di quello che sto facendo",
+      "Quando ho pensieri o immagini disturbanti mi giudico buono/a o cattivo/a a seconda del contenuto del pensiero o dell’immagine",
+      "Presto attenzione a come le mie emozioni influenzano i miei pensieri e i miei comportamenti",
+      "Di solito riesco a descrivere in modo dettagliato come mi sento in un dato momento",
+      "Mi trovo a fare delle cose senza prestarvi attenzione",
+      "Disapprovo me stesso quando ho idee irrazionali"
+    ];
+
+    // -------------------------------
+    // ITEM CON PUNTEGGIO INVERTITO (R)
+    // -------------------------------
+    const ITEM_INVERTITI = [
+      3, 5, 8, 10, 12, 13, 14, 16, 17, 18,
+      22, 23, 25, 28, 30, 34, 35, 38, 39
+    ];
+
+    // -------------------------------
+    // FATTORI
+    // -------------------------------
+    const FATTORI = {
+      osservare:  [1, 6, 11, 15, 20, 26, 31, 36],
+      descrivere: [2, 7, 12, 16, 22, 27, 32, 37],
+      agire:      [5, 8, 13, 18, 23, 28, 34, 38],
+      nonGiudicare:[3, 10, 14, 17, 25, 30, 35, 39],
+      nonReagire: [4, 9, 19, 21, 24, 29, 33]
+    };
+
+    // -------------------------------
+    // NORME ITALIANE – STUDENTI (ENTIRE SAMPLE, N=318)
+    // Giovannini et al., 2014
+    // -------------------------------
+    const NORME_MEDIA = {
+      osservare: 25.5,
+      descrivere: 28.4,
+      agire: 28.1,
+      nonGiudicare: 27.7,
+      nonReagire: 20.1,
+      totale: 129.6
+    };
+
+    const NORME_SD = {
+      osservare: 5.1,
+      descrivere: 5.4,
+      agire: 5.5,
+      nonGiudicare: 6.1,
+      nonReagire: 3.9,
+      totale: 15.3
+    };
+
+    // -------------------------------
+    // GENERAZIONE DOMANDE
+    // -------------------------------
+    const form = document.getElementById("questionario");
+
+    function creaDomande() {
+      DOMANDE.forEach((testo, indice) => {
+        const num = indice + 1;
+
+        const div = document.createElement("div");
+        div.className = "domanda";
+        div.dataset.num = num;
+
+        const header = document.createElement("div");
+        header.className = "domanda-testa";
+
+        const spanNumero = document.createElement("div");
+        spanNumero.className = "domanda-numero";
+        spanNumero.textContent = num + ".";
+
+        const spanTesto = document.createElement("div");
+        spanTesto.className = "domanda-testo";
+        spanTesto.textContent = testo;
+
+        header.appendChild(spanNumero);
+        header.appendChild(spanTesto);
+
+        const risposte = document.createElement("div");
+        risposte.className = "domanda-risposte";
+
+        for (let v = 1; v <= 5; v++) {
+          const label = document.createElement("label");
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "q" + num;
+          input.value = v;
+
+          const spanValore = document.createElement("span");
+          spanValore.textContent = v;
+
+          label.appendChild(input);
+          label.appendChild(spanValore);
+          risposte.appendChild(label);
+        }
+
+        div.appendChild(header);
+        div.appendChild(risposte);
+        form.appendChild(div);
+      });
+    }
+
+    creaDomande();
+
+    // -------------------------------
+    // CALCOLO RISULTATI
+    // -------------------------------
+    function formatZ(z) {
+      if (isNaN(z)) return "";
+      const val = z.toFixed(2);
+      return (z > 0 ? "+" : "") + val.replace(".", ",");
+    }
+
+    function calcola() {
+      const messaggioErrore = document.getElementById("messaggioErrore");
+      messaggioErrore.classList.remove("attivo");
+
+      // Pulizia stile errori
+      document.querySelectorAll(".domanda").forEach(d => {
+        d.classList.remove("errore");
+      });
+
+      const risposte = {};
+      let mancano = false;
+      let primoMancante = null;
+
+      for (let i = 1; i <= DOMANDE.length; i++) {
+        const selezionata = document.querySelector(
+          `input[name="q${i}"]:checked`
+        );
+        if (!selezionata) {
+          mancano = true;
+          if (primoMancante === null) primoMancante = i;
+          const domDiv = document.querySelector(`.domanda[data-num="${i}"]`);
+          if (domDiv) domDiv.classList.add("errore");
+          continue;
+        }
+        const raw = parseInt(selezionata.value, 10);
+        // Ricodifica se item invertito
+        const punteggio = ITEM_INVERTITI.includes(i) ? 6 - raw : raw;
+        risposte[i] = punteggio;
+      }
+
+      if (mancano) {
+        messaggioErrore.classList.add("attivo");
+        if (primoMancante !== null) {
+          const domDiv = document.querySelector(`.domanda[data-num="${primoMancante}"]`);
+          if (domDiv && typeof domDiv.scrollIntoView === "function") {
+            domDiv.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+        return;
+      }
+
+      // Somme per fattore
+      function sommaItem(lista) {
+        return lista.reduce((acc, n) => acc + (risposte[n] || 0), 0);
+      }
+
+      const punteggi = {
+        osservare: sommaItem(FATTORI.osservare),
+        descrivere: sommaItem(FATTORI.descrivere),
+        agire: sommaItem(FATTORI.agire),
+        nonGiudicare: sommaItem(FATTORI.nonGiudicare),
+        nonReagire: sommaItem(FATTORI.nonReagire)
+      };
+
+      const totale = Object.values(risposte).reduce((a, b) => a + b, 0);
+      punteggi.totale = totale;
+
+      // Z-score
+      const z = {
+        osservare:
+          (punteggi.osservare - NORME_MEDIA.osservare) / NORME_SD.osservare,
+        descrivere:
+          (punteggi.descrivere - NORME_MEDIA.descrivere) / NORME_SD.descrivere,
+        agire: (punteggi.agire - NORME_MEDIA.agire) / NORME_SD.agire,
+        nonGiudicare:
+          (punteggi.nonGiudicare - NORME_MEDIA.nonGiudicare) /
+          NORME_SD.nonGiudicare,
+        nonReagire:
+          (punteggi.nonReagire - NORME_MEDIA.nonReagire) /
+          NORME_SD.nonReagire,
+        totale:
+          (punteggi.totale - NORME_MEDIA.totale) / NORME_SD.totale
+      };
+
+      mostraTabella(punteggi, z);
+      aggiornaRadar(z);
+      document.getElementById("sezioneRisultati").style.display = "block";
+    }
+
+    // -------------------------------
+    // TABELLA RISULTATI
+    // -------------------------------
+    function mostraTabella(punteggi, z) {
+      const tbody = document.getElementById("tabellaRisultati");
+      tbody.innerHTML = "";
+
+      function aggiungiRiga(etichetta, chiave, nomeNorma) {
+        const tr = document.createElement("tr");
+
+        const tdScala = document.createElement("td");
+        tdScala.textContent = etichetta;
+
+        const tdGrezzo = document.createElement("td");
+        tdGrezzo.textContent = punteggi[chiave];
+
+        const tdMedia = document.createElement("td");
+        tdMedia.textContent = NORME_MEDIA[nomeNorma].toFixed(1).replace(".", ",");
+
+        const tdSd = document.createElement("td");
+        tdSd.textContent = NORME_SD[nomeNorma].toFixed(1).replace(".", ",");
+
+        const tdZ = document.createElement("td");
+        tdZ.textContent = formatZ(z[nomeNorma]);
+
+        tr.appendChild(tdScala);
+        tr.appendChild(tdGrezzo);
+        tr.appendChild(tdMedia);
+        tr.appendChild(tdSd);
+        tr.appendChild(tdZ);
+
+        tbody.appendChild(tr);
+      }
+
+      aggiungiRiga("Osservare", "osservare", "osservare");
+      aggiungiRiga("Descrivere", "descrivere", "descrivere");
+      aggiungiRiga("Agire con consapevolezza", "agire", "agire");
+      aggiungiRiga("Non giudicare", "nonGiudicare", "nonGiudicare");
+      aggiungiRiga("Non reagire", "nonReagire", "nonReagire");
+      aggiungiRiga("Totale mindfulness", "totale", "totale");
+    }
+
+    // -------------------------------
+    // GRAFICO RADAR
+    // -------------------------------
+    let radarChart = null;
+
+    function aggiornaRadar(z) {
+      const ctx = document.getElementById("radarCanvas").getContext("2d");
+      const dati = [
+        z.osservare,
+        z.descrivere,
+        z.agire,
+        z.nonGiudicare,
+        z.nonReagire
+      ];
+
+      const data = {
+        labels: [
+          "Osservare",
+          "Descrivere",
+          "Agire con consapevolezza",
+          "Non giudicare",
+          "Non reagire"
+        ],
+        datasets: [
+          {
+            label: "Profilo Z (studenti italiani)",
+            data: dati,
+            fill: true,
+            borderWidth: 2,
+            pointRadius: 3,
+            borderColor: "rgba(21, 101, 192, 1)",
+            backgroundColor: "rgba(21, 101, 192, 0.18)",
+            pointBackgroundColor: "rgba(21, 101, 192, 1)"
+          }
+        ]
+      };
+
+      const options = {
+        responsive: true,
+        plugins: {
+          legend: {
+            display: true
+          }
+        },
+        scales: {
+          r: {
+            min: -3,
+            max: 3,
+            ticks: {
+              stepSize: 1,
+              showLabelBackdrop: false
+            },
+            grid: {
+              circular: true
+            },
+            angleLines: {
+              display: true
+            },
+            backgroundColor: "transparent"
+          }
+        }
+      };
+
+      if (radarChart) {
+        radarChart.data = data;
+        radarChart.options = options;
+        radarChart.update();
+      } else {
+        radarChart = new Chart(ctx, {
+          type: "radar",
+          data: data,
+          options: options
+        });
+      }
+    }
+
+    // -------------------------------
+    // LISTENER
+    // -------------------------------
+    document
+      .getElementById("pulsanteCalcola")
+      .addEventListener("click", calcola);
+  </script>
+</body>
+</html>
